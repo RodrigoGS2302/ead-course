@@ -1,7 +1,7 @@
 package com.ead.course.specifications;
 
 import com.ead.course.moldels.CourseModel;
-import com.ead.course.moldels.CourseUserModel;
+import com.ead.course.moldels.UserModel;
 import com.ead.course.moldels.LessonModel;
 import com.ead.course.moldels.ModuleModel;
 import net.kaczmarzyk.spring.data.jpa.domain.Equal;
@@ -57,14 +57,6 @@ public class SpecificationTemplate {
             Expression<Collection<LessonModel>>modulesModules = module.get("lessons");
 
             return cb.and(cb.equal(module.get("moduleId"), moduleId), cb.isMember(lesson, modulesModules));
-        };
-    }
-
-    public static Specification<CourseModel> courseUserId(final UUID userId) {
-        return (root, query, cb) -> {
-            query.distinct(true);
-            Join<CourseModel, CourseUserModel> courseProd = root.join("coursesUsers");
-            return cb.equal(courseProd.get("userId"), userId);
         };
     }
 }

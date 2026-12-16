@@ -1,4 +1,3 @@
-
 package com.ead.course.controllers;
 
 import com.ead.course.dtos.CourseDto;
@@ -37,9 +36,8 @@ public class CourseController {
     CourseValidator courseValidator;
 
     @PostMapping
-    public ResponseEntity<Object> saveCourse(@RequestBody  CourseDto courseDto, Errors errors){
+    public ResponseEntity<Object> saveCourse(@RequestBody CourseDto courseDto, Errors errors){
         log.debug("POST saveCourse courseDto received {} ", courseDto.toString());
-
         courseValidator.validate(courseDto, errors);
         if(errors.hasErrors()){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors.getAllErrors());
@@ -48,43 +46,31 @@ public class CourseController {
         BeanUtils.copyProperties(courseDto, courseModel);
         courseModel.setCreationDate(LocalDateTime.now(ZoneId.of("UTC")));
         courseModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
-
-        var savedCourse = courseService.save(courseModel);
-
-        log.debug("POST saveCourse courseModel saved {} ", savedCourse.toString());
-        log.info("Course saved successfully courseId {} ", savedCourse.getCourseId());
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedCourse);
-
+        courseService.save(courseModel);
+        log.debug("POST saveCourse courseId saved {} ", courseModel.getCourseId());
+        log.info("Course saved successfully courseId {} ", courseModel.getCourseId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(courseModel);
     }
 
     @DeleteMapping("/{courseId}")
     public ResponseEntity<Object> deleteCourse(@PathVariable(value="courseId") UUID courseId){
         log.debug("DELETE deleteCourse courseId received {} ", courseId);
-
         Optional<CourseModel> courseModelOptional = courseService.findById(courseId);
-        if (!courseModelOptional.isPresent()){
-            log.warn("DELETE deleteCourse courseId not found {} ", courseId);
-
+        if(!courseModelOptional.isPresent()){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Course Not Found.");
         }
         courseService.delete(courseModelOptional.get());
-
         log.debug("DELETE deleteCourse courseId deleted {} ", courseId);
         log.info("Course deleted successfully courseId {} ", courseId);
-
         return ResponseEntity.status(HttpStatus.OK).body("Course deleted successfully.");
     }
 
     @PutMapping("/{courseId}")
-    public ResponseEntity<Object> updateCourse(@PathVariable(value = "courseId") UUID courseId,
+    public ResponseEntity<Object> updateCourse(@PathVariable(value="courseId") UUID courseId,
                                                @RequestBody @Valid CourseDto courseDto){
         log.debug("PUT updateCourse courseDto received {} ", courseDto.toString());
-
         Optional<CourseModel> courseModelOptional = courseService.findById(courseId);
-        if (!courseModelOptional.isPresent()){
-            log.warn("PUT updateCourse courseId not found {} ", courseId);
-
+        if(!courseModelOptional.isPresent()){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Course Not Found.");
         }
         var courseModel = courseModelOptional.get();
@@ -94,52 +80,26 @@ public class CourseController {
         courseModel.setCourseStatus(courseDto.getCourseStatus());
         courseModel.setCourseLevel(courseDto.getCourseLevel());
         courseModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
-
-        var updatedCourse = courseService.save(courseModel);
-
-        log.debug("PUT updateCourse courseModel updated {} ", updatedCourse.toString());
-        log.info("Course updated successfully courseId {} ", updatedCourse.getCourseId());
-
-        return ResponseEntity.status(HttpStatus.OK).body(updatedCourse);
+        courseService.save(courseModel);
+        log.debug("PUT updateCourse courseId saved {} ", courseModel.getCourseId());
+        log.info("Course updated successfully courseId {} ", courseModel.getCourseId());
+        return ResponseEntity.status(HttpStatus.OK).body(courseModel);
     }
 
     @GetMapping
     public ResponseEntity<Page<CourseModel>> getAllCourses(SpecificationTemplate.CourseSpec spec,
-                                                           @PageableDefault(page = 0, size = 10,
-                                                                   sort = "courseId",
-                                                                   direction = Sort.Direction.ASC)
-                                                           Pageable pageable,
+                                                           @PageableDefault(page = 0, size = 10, sort = "courseId", direction = Sort.Direction.ASC) Pageable pageable,
                                                            @RequestParam(required = false) UUID userId){
-        log.debug("GET getAllCourses userId received {} ", userId);
 
-        if(userId != null){
-
-            log.debug("GET getAllCourses filtering courses by userId {} ", userId);
-
-            return ResponseEntity.status(HttpStatus.OK).body(courseService.findAll(
-                    SpecificationTemplate.courseUserId(userId).and(spec), pageable));
-        } else {
-            log.debug("GET getAllCourses fetching all courses");
-
-            return ResponseEntity.status(HttpStatus.OK).body(courseService.findAll(spec, pageable));
-        }
+        return ResponseEntity.status(HttpStatus.OK).body(courseService.findAll(spec, pageable));
     }
 
     @GetMapping("/{courseId}")
-    public ResponseEntity<Object> getOneCourse(@PathVariable(value = "courseId") UUID courseId){
-        log.debug("GET getOneCourse courseId received {} ", courseId);
-
+    public ResponseEntity<Object> getOneCourse(@PathVariable(value="courseId") UUID courseId){
         Optional<CourseModel> courseModelOptional = courseService.findById(courseId);
-        if (!courseModelOptional.isPresent()){
-            log.warn("GET getOneCourse courseId not found {} ", courseId);
-
+        if(!courseModelOptional.isPresent()){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Course Not Found.");
         }
-
-        log.debug("GET getOneCourse courseModel found {} ", courseModelOptional.get().toString());
-        log.info("Course found successfully courseId {} ", courseId);
-
         return ResponseEntity.status(HttpStatus.OK).body(courseModelOptional.get());
-
     }
 }
